@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--bg:#f3f8f8;--card:#fff;--tx:#17302f;--mu:#5d7170;--pr:#0e7c7b;--bd:#d6e4e3;--ok:#2f9e44;--bad:#d9480f;--warn:#f59f00}
-*{box-sizing:border-box}
+{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,Tahoma,Arial,sans-serif;line-height:1.55}
 header{background:linear-gradient(135deg,#0b4f5c,#0e7c7b);color:#fff;padding:18px 16px 22px}
 header h1{margin:0;font-size:19px}header p{margin:4px 0 0;font-size:13px;opacity:.9}
@@ -52,100 +52,102 @@ svg text{font-family:inherit}
 </main>
 <footer>لوحة للعرض فقط – تُحدَّث تلقائياً من بيانات مشرفة العنقود</footer>
 <script>
-/* ===== الإعدادات (عدّليها فقط) ===== */
-const CSV_WEEKLY = "";   // رابط النشر (CSV) لورقة «أرشيف أسبوعي» – مطلوب
-const CSV_DAILY  = "";   // رابط النشر (CSV) لورقة «أرشيف يومي» – اختياري (يفعّل التبويب اليومي)
-const THRESH  = 0.10;    // حد التنبيه 10%
-const TITLE   = "العنقود الثاني عشر";
-const REFRESH_MIN = 10;  // إعادة التحميل التلقائي كل 10 دقائق
-/* ==================================== */
+/* ===== الإعدادات (عدّليها فقط) ===== /
+const CSV_WEEKLY = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQvYhWhPHTpFUdss47rN8RJTov3VqDqbnoXwZOlEmx5-PvKWkCm2iINbwysraU0J4hrHn2Pc1_2is8m/pub?gid=2004802184&single=true&output=csv"; // رابط النشر (CSV) لورقة «أرشيف أسبوعي» – مطلوب
+const CSV_DAILY = ""; // رابط النشر (CSV) لورقة «أرشيف يومي» – اختياري (يفعّل التبويب اليومي)
+const THRESH = 0.10; // حد التنبيه 10%
+const TITLE = "العنقود الثاني عشر";
+const REFRESH_MIN = 10; // إعادة التحميل التلقائي كل 10 دقائق
+/* ==================================== /
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=x=>x==null?"—":(x*100).toFixed(1)+"%";
+const pct=x=>x==null?"—":(x100).toFixed(1)+"%";
 const AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
-  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
-  else if(c=='"')q=true;else if(c==','){r.push(f);f=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}
-  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+else if(c=='"')q=true;else if(c==','){r.push(f);f=""}else if(c=='
+'||c=='\r'){if(c=='\r'&&t[i+1]=='
+')i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}
+if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 function parseDate(s){s=(s||"").trim();let m;if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
-  if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return new Date(Date.UTC(+m[3],+m[1]-1,+m[2]));return null}
+if(m=s.match(/^(\d{1,2})/(\d{1,2})/(\d{4})/))return new Date(Date.UTC(+m[3],+m[1]-1,+m[2]));return null}
 const iso=d=>d.toISOString().slice(0,10);
 const fd=x=>"\u2066"+x+"\u2069";
-const wstart=d=>new Date(d.getTime()-d.getUTCDay()*864e5);
+const wstart=d=>new Date(d.getTime()-d.getUTCDay()864e5);
 function schoolsFrom(rows){const out=[];for(let i=0;i<8;i++){const r=rows[2+i];if(r&&r[1]&&r[1].trim())out.push({i,name:r[1].trim(),group:(r[2]||"").trim(),tot:{s:+r[3]||0,t:+r[4]||0,a:+r[5]||0}})}return out}
 function recordsFrom(rows,schools,daily){const out=[];
-  for(let r=12;r<rows.length;r++){const row=rows[r];const d=parseDate(row[0]);if(!d)continue;
-    out.push({date:d,per:schools.map(s=>{const b=1+4*s.i;return{n:daily?(+row[b]===1?1:0):(+row[b]||0),s:+row[b+1]||0,t:+row[b+2]||0,a:+row[b+3]||0}})})}
-  return out}
+for(let r=12;r<rows.length;r++){const row=rows[r];const d=parseDate(row[0]);if(!d)continue;
+out.push({date:d,per:schools.map(s=>{const b=1+4s.i;return{n:daily?(+row[b]===1?1:0):(+row[b]||0),s:+row[b+1]||0,t:+row[b+2]||0,a:+row[b+3]||0}})})}
+return out}
 function weeksFromDays(days,K){const m={};days.forEach(d=>{const w=iso(wstart(d.date));(m[w]=m[w]||{date:wstart(d.date),per:Array.from({length:K},()=>({n:0,s:0,t:0,a:0}))});d.per.forEach((p,k)=>{const q=m[w].per[k];q.n+=p.n;q.s+=p.s;q.t+=p.t;q.a+=p.a})});return Object.values(m).sort((a,b)=>a.date-b.date)}
 function agg(per){
-  const out=D.schools.map((sc,k)=>{const p=per[k]||{n:0,s:0,t:0,a:0};return{sc,n:p.n,s:p.s,t:p.t,a:p.a,rs:p.n?p.s/(sc.tot.s*p.n):null,rt:p.n?p.t/(sc.tot.t*p.n):null,ra:p.n?p.a/(sc.tot.a*p.n):null}});
-  const rep=out.filter(p=>p.n>0),sum=f=>rep.reduce((x,p)=>x+f(p),0);
-  const den={s:sum(p=>p.sc.tot.s*p.n),t:sum(p=>p.sc.tot.t*p.n),a:sum(p=>p.sc.tot.a*p.n)};
-  return{per:out,rep:rep.length,total:D.schools.length,rs:den.s?sum(p=>p.s)/den.s:null,rt:den.t?sum(p=>p.t)/den.t:null,ra:den.a?sum(p=>p.a)/den.a:null}}
+const out=D.schools.map((sc,k)=>{const p=per[k]||{n:0,s:0,t:0,a:0};return{sc,n:p.n,s:p.s,t:p.t,a:p.a,rs:p.n?p.s/(sc.tot.sp.n):null,rt:p.n?p.t/(sc.tot.tp.n):null,ra:p.n?p.a/(sc.tot.ap.n):null}});
+const rep=out.filter(p=>p.n>0),sum=f=>rep.reduce((x,p)=>x+f(p),0);
+const den={s:sum(p=>p.sc.tot.sp.n),t:sum(p=>p.sc.tot.tp.n),a:sum(p=>p.sc.tot.ap.n)};
+return{per:out,rep:rep.length,total:D.schools.length,rs:den.s?sum(p=>p.s)/den.s:null,rt:den.t?sum(p=>p.t)/den.t:null,ra:den.a?sum(p=>p.a)/den.a:null}}
 function modeTable(A){const out=[];["حضوري","عن بعد"].forEach(g=>{const P=A.per.filter(p=>p.sc.group===g);if(!P.length)return;
-  [["الطالبات","s"],["المعلمات","t"]].forEach(([lab,key])=>{let tot=0,ab=0;P.forEach(p=>{if(p.n){tot+=p.sc.tot[key];ab+=p[key]/p.n}});out.push({g,lab,tot,ab,pres:tot-ab})})});return out}
+[["الطالبات","s"],["المعلمات","t"]].forEach(([lab,key])=>{let tot=0,ab=0;P.forEach(p=>{if(p.n){tot+=p.sc.tot[key];ab+=p[key]/p.n}});out.push({g,lab,tot,ab,pres:tot-ab})})});return out}
 let D=null,mode="week",demo=false;
 function cur(){const v=$("sel").value;
-  if(mode==="day"){const d=D.days.find(x=>iso(x.date)===v);return d?{per:d.per,label:AR[d.date.getUTCDay()]+" "+fd(v)}:null}
-  const w=D.weeks.find(x=>iso(x.date)===v);return w?{per:w.per,label:"أسبوع "+fd(v)+" (أحد–خميس)"}:null}
+if(mode==="day"){const d=D.days.find(x=>iso(x.date)===v);return d?{per:d.per,label:AR[d.date.getUTCDay()]+" "+fd(v)}:null}
+const w=D.weeks.find(x=>iso(x.date)===v);return w?{per:w.per,label:"أسبوع "+fd(v)+" (أحد–خميس)"}:null}
 function render(){
-  const c=cur();if(!c)return;const A=agg(c.per);
-  const kp=(lab,v)=>`<div class="kpi ${v==null?"":v>THRESH?"bad":"ok"}"><b>${pct(v)}</b><span>${lab}</span></div>`;
-  $("kp").innerHTML=`<h2>${esc(c.label)}</h2><div class="kpis">${kp("غياب الطالبات",A.rs)}${kp("غياب المعلمات",A.rt)}${kp("غياب الإداريات",A.ra)}</div><div class="note">مدارس أدخلت بياناتها: ${A.rep} من ${A.total} • حد التنبيه ${(THRESH*100)}%</div>`;
-  const mx=Math.max(THRESH*2,...A.per.flatMap(p=>[p.rs,p.rt,p.ra]).filter(x=>x!=null));
-  const bar=(lab,v)=>`<div class="bar"><i>${lab}</i><div><u class="${v!=null&&v>THRESH?"over":""}" style="width:${v==null?0:Math.min(100,v/mx*100)}%"></u></div><em>${pct(v)}</em></div>`;
-  $("sc").innerHTML=`<h2>المدارس</h2>`+A.per.map(p=>{const bad=[p.rs,p.rt,p.ra].some(x=>x!=null&&x>THRESH);
-    const chip=p.n===0?`<span class="chip no">لم تُدخل</span>`:bad?`<span class="chip bad">يحتاج متابعة</span>`:`<span class="chip ok">منضبط</span>`;
-    return `<div class="row"><div class="top"><span>${esc(p.sc.name)}${p.sc.group?` <small style="color:var(--mu);font-weight:400">(${esc(p.sc.group)})</small>`:""}${mode==="week"&&p.n?` <small style="color:var(--mu);font-weight:400">• ${p.n} أيام</small>`:""}</span>${chip}</div>${p.n?`<div class="bars">${bar("الطالبات",p.rs)}${bar("المعلمات",p.rt)}${bar("الإداريات",p.ra)}</div>`:""}</div>`}).join("");
-  const M=modeTable(A);
-  $("md").innerHTML=M.length?`<h2>حسب نمط التعليم${mode==="week"?" (متوسط يومي)":""}</h2><table><tr><th>الفئة</th><th>الكلي</th><th>الحضور</th><th>الغياب</th><th>نسبة الغياب</th></tr>`+M.map(m=>`<tr><td>${m.g} – ${m.lab}</td><td>${m.tot}</td><td>${m.pres.toFixed(0)}</td><td>${m.ab.toFixed(0)}</td><td>${m.tot?pct(m.ab/m.tot):"—"}</td></tr>`).join("")+`</table><div class="note">محسوبة للمدارس التي أدخلت بياناتها فقط.</div>`:"";
-  trend()}
+const c=cur();if(!c)return;const A=agg(c.per);
+const kp=(lab,v)=>`<div class="kpi ${v==null?"":v>THRESH?"bad":"ok"}"><b>${pct(v)}</b><span>${lab}</span></div>`;
+$("kp").innerHTML=`<h2>${esc(c.label)}</h2><div class="kpis">${kp("غياب الطالبات",A.rs)}${kp("غياب المعلمات",A.rt)}${kp("غياب الإداريات",A.ra)}</div><div class="note">مدارس أدخلت بياناتها: ${A.rep} من ${A.total} • حد التنبيه ${(THRESH100)}%</div>`;
+const mx=Math.max(THRESH2,...A.per.flatMap(p=>[p.rs,p.rt,p.ra]).filter(x=>x!=null));
+const bar=(lab,v)=>`<div class="bar"><i>${lab}</i><div><u class="${v!=null&&v>THRESH?"over":""}" style="width:${v==null?0:Math.min(100,v/mx100)}%"></u></div><em>${pct(v)}</em></div>`;
+$("sc").innerHTML=`<h2>المدارس</h2>`+A.per.map(p=>{const bad=[p.rs,p.rt,p.ra].some(x=>x!=null&&x>THRESH);
+const chip=p.n===0?`<span class="chip no">لم تُدخل</span>`:bad?`<span class="chip bad">يحتاج متابعة</span>`:`<span class="chip ok">منضبط</span>`;
+return `<div class="row"><div class="top"><span>${esc(p.sc.name)}${p.sc.group?` <small style="color:var(--mu);font-weight:400">(${esc(p.sc.group)})</small>`:""}${mode==="week"&&p.n?` <small style="color:var(--mu);font-weight:400">• ${p.n} أيام</small>`:""}</span>${chip}</div>${p.n?`<div class="bars">${bar("الطالبات",p.rs)}${bar("المعلمات",p.rt)}${bar("الإداريات",p.ra)}</div>`:""}</div>`}).join("");
+const M=modeTable(A);
+$("md").innerHTML=M.length?`<h2>حسب نمط التعليم${mode==="week"?" (متوسط يومي)":""}</h2><table><tr><th>الفئة</th><th>الكلي</th><th>الحضور</th><th>الغياب</th><th>نسبة الغياب</th></tr>`+M.map(m=>`<tr><td>${m.g} – ${m.lab}</td><td>${m.tot}</td><td>${m.pres.toFixed(0)}</td><td>${m.ab.toFixed(0)}</td><td>${m.tot?pct(m.ab/m.tot):"—"}</td></tr>`).join("")+`</table><div class="note">محسوبة للمدارس التي أدخلت بياناتها فقط.</div>`:"";
+trend()}
 function trend(){
-  const ws=D.weeks.filter(w=>w.per.some(p=>p.n>0)).slice(-16);
-  if(ws.length<2){$("tr").innerHTML="";return}
-  const pts=ws.map(w=>({w:iso(w.date),v:agg(w.per).rs}));
-  const W=340,H=150,P=26,mx=Math.max(THRESH*1.4,...pts.map(p=>p.v||0))*1.15,bw=(W-P*2)/pts.length;
-  const y=v=>H-24-(v/mx)*(H-46);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="اتجاه غياب الطالبات الأسبوعي">`;
-  s+=`<line x1="${P}" x2="${W-P}" y1="${y(THRESH)}" y2="${y(THRESH)}" stroke="#d9480f" stroke-dasharray="4 3"/><text x="${W-P}" y="${y(THRESH)-3}" text-anchor="end" font-size="9" fill="#d9480f">حد التنبيه ${THRESH*100}%</text>`;
-  pts.forEach((p,i)=>{const x=P+i*bw+bw*0.15,h=(H-24)-y(p.v||0);s+=`<rect x="${x}" y="${y(p.v||0)}" width="${bw*0.7}" height="${Math.max(0,h)}" rx="3" fill="${p.v>THRESH?"#d9480f":"#0e7c7b"}"/><text x="${x+bw*0.35}" y="${y(p.v||0)-3}" font-size="8" text-anchor="middle" fill="#17302f">${p.v==null?"":(p.v*100).toFixed(1)}</text>${(pts.length<=10||i%2===0)?`<text x="${x+bw*0.35}" y="${H-10}" font-size="8" text-anchor="middle" fill="#5d7170">${p.w.slice(5)}</text>`:""}`});
-  $("tr").innerHTML=`<h2>اتجاه غياب الطالبات (أسبوعياً)</h2>${s}</svg><div class="note">كل عمود = نسبة غياب الطالبات في أسبوع (تاريخ بداية الأسبوع أسفله).</div>`}
+const ws=D.weeks.filter(w=>w.per.some(p=>p.n>0)).slice(-16);
+if(ws.length<2){$("tr").innerHTML="";return}
+const pts=ws.map(w=>({w:iso(w.date),v:agg(w.per).rs}));
+const W=340,H=150,P=26,mx=Math.max(THRESH1.4,...pts.map(p=>p.v||0))1.15,bw=(W-P2)/pts.length;
+const y=v=>H-24-(v/mx)(H-46);
+let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="اتجاه غياب الطالبات الأسبوعي">`;
+s+=`<line x1="${P}" x2="${W-P}" y1="${y(THRESH)}" y2="${y(THRESH)}" stroke="#d9480f" stroke-dasharray="4 3"/><text x="${W-P}" y="${y(THRESH)-3}" text-anchor="end" font-size="9" fill="#d9480f">حد التنبيه ${THRESH100}%</text>`;
+pts.forEach((p,i)=>{const x=P+ibw+bw0.15,h=(H-24)-y(p.v||0);s+=`<rect x="${x}" y="${y(p.v||0)}" width="${bw0.7}" height="${Math.max(0,h)}" rx="3" fill="${p.v>THRESH?"#d9480f":"#0e7c7b"}"/><text x="${x+bw0.35}" y="${y(p.v||0)-3}" font-size="8" text-anchor="middle" fill="#17302f">${p.v==null?"":(p.v100).toFixed(1)}</text>${(pts.length<=10||i%2===0)?`<text x="${x+bw0.35}" y="${H-10}" font-size="8" text-anchor="middle" fill="#5d7170">${p.w.slice(5)}</text>`:""}`});
+$("tr").innerHTML=`<h2>اتجاه غياب الطالبات (أسبوعياً)</h2>${s}</svg><div class="note">كل عمود = نسبة غياب الطالبات في أسبوع (تاريخ بداية الأسبوع أسفله).</div>`}
 function fill(){
-  if(mode==="day"){$("selLab").textContent="اختاري اليوم";
-    $("sel").innerHTML=D.days.filter(d=>d.per.some(p=>p.n>0)).reverse().map(d=>`<option value="${iso(d.date)}">${AR[d.date.getUTCDay()]} ${fd(iso(d.date))}</option>`).join("")}
-  else{$("selLab").textContent="اختاري الأسبوع";
-    $("sel").innerHTML=D.weeks.filter(w=>w.per.some(p=>p.n>0)).reverse().map(w=>`<option value="${iso(w.date)}">أسبوع يبدأ ${fd(iso(w.date))}</option>`).join("")}
-  if(!$("sel").options.length){$("kp").innerHTML=`<h2>لا توجد بيانات بعد</h2><div class="note">ستظهر الأرقام بمجرد إدخال المدارس للغياب.</div>`;["sc","md","tr"].forEach(i=>$(i).innerHTML="");return}
-  render()}
+if(mode==="day"){$("selLab").textContent="اختاري اليوم";
+$("sel").innerHTML=D.days.filter(d=>d.per.some(p=>p.n>0)).reverse().map(d=>`<option value="${iso(d.date)}">${AR[d.date.getUTCDay()]} ${fd(iso(d.date))}</option>`).join("")}
+else{$("selLab").textContent="اختاري الأسبوع";
+$("sel").innerHTML=D.weeks.filter(w=>w.per.some(p=>p.n>0)).reverse().map(w=>`<option value="${iso(w.date)}">أسبوع يبدأ ${fd(iso(w.date))}</option>`).join("")}
+if(!$("sel").options.length){$("kp").innerHTML=`<h2>لا توجد بيانات بعد</h2><div class="note">ستظهر الأرقام بمجرد إدخال المدارس للغياب.</div>`;["sc","md","tr"].forEach(i=>$(i).innerHTML="");return}
+render()}
 function setMode(m){mode=m;$("tDay").className=m==="day"?"on":"";$("tWeek").className=m==="week"?"on":"";fill()}
 $("tDay").onclick=()=>setMode("day");$("tWeek").onclick=()=>setMode("week");$("sel").onchange=render;
 function demoRows(){
-  const rows=[["الأرشيف اليومي"],[""]];const S=[["ثانوية 42","حضوري",481,31,12],["متوسطة 69","حضوري",245,26,14],["متوسطة 136","حضوري",374,32,21],["ابتدائية 283","عن بعد",437,47,11],["ابتدائية 243","عن بعد",411,29,15],["طارق بن شهاب","عن بعد",285,21,14]];
-  for(let i=0;i<8;i++)rows.push(S[i]?[i+1,S[i][0],S[i][1],S[i][2],S[i][3],S[i][4]]:[i+1,"","","","",""]);
-  rows.push([""],[""]);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  let d=new Date(Date.UTC(2026,7,23));const end=new Date();end.setUTCHours(0,0,0,0);
-  while(d<=end){if(d.getUTCDay()<5){const r=[iso(d)];for(let i=0;i<8;i++){if(!S[i]){r.push("","","","");continue}const e=rnd()>0.08?1:0;const k=(i===0?1.3:i===3?0.7:1)*(1+(d.getUTCDay()===0?.5:0));
-    r.push(e,e?Math.round(S[i][2]*(0.02+rnd()*0.07*k)):0,e?Math.round(S[i][3]*rnd()*0.09):0,e?Math.round(S[i][4]*rnd()*0.08):0)}rows.push(r)}d=new Date(d.getTime()+864e5)}
-  return rows}
+const rows=[["الأرشيف اليومي"],[""]];const S=[["ثانوية 42","حضوري",481,31,12],["متوسطة 69","حضوري",245,26,14],["متوسطة 136","حضوري",374,32,21],["ابتدائية 283","عن بعد",437,47,11],["ابتدائية 243","عن بعد",411,29,15],["طارق بن شهاب","عن بعد",285,21,14]];
+for(let i=0;i<8;i++)rows.push(S[i]?[i+1,S[i][0],S[i][1],S[i][2],S[i][3],S[i][4]]:[i+1,"","","","",""]);
+rows.push([""],[""]);let seed=7;const rnd=()=>(seed=(seed16807)%2147483647)/2147483647;
+let d=new Date(Date.UTC(2026,7,23));const end=new Date();end.setUTCHours(0,0,0,0);
+while(d<=end){if(d.getUTCDay()<5){const r=[iso(d)];for(let i=0;i<8;i++){if(!S[i]){r.push("","","","");continue}const e=rnd()>0.08?1:0;const k=(i===0?1.3:i===3?0.7:1)(1+(d.getUTCDay()===0?.5:0));
+r.push(e,e?Math.round(S[i][2](0.02+rnd()0.07k)):0,e?Math.round(S[i][3]rnd()0.09):0,e?Math.round(S[i][4]rnd()0.08):0)}rows.push(r)}d=new Date(d.getTime()+864e5)}
+return rows}
 async function get(url){const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;return parseCSV(await r.text())}
 async function load(){
-  $("ttl").textContent="لوحة متابعة الحضور والغياب – "+TITLE;
-  let days=[],weeks=[],schools;
-  try{
-    if(!CSV_WEEKLY&&!CSV_DAILY){demo=true;const rows=demoRows();schools=schoolsFrom(rows);days=recordsFrom(rows,schools,true);weeks=weeksFromDays(days,schools.length);
-      $("banner").innerHTML='<div class="banner">عرض تجريبي ببيانات افتراضية – الصقي رابط النشر في إعدادات الصفحة لعرض البيانات الحقيقية.</div>'}
-    else{
-      if(CSV_WEEKLY){const rows=await get(CSV_WEEKLY);schools=schoolsFrom(rows);weeks=recordsFrom(rows,schools,false)}
-      if(CSV_DAILY){const rows=await get(CSV_DAILY);schools=schools||schoolsFrom(rows);days=recordsFrom(rows,schoolsFrom(rows),true);if(!CSV_WEEKLY)weeks=weeksFromDays(days,schools.length)}
-    }
-  }catch(e){$("sub").textContent="تعذّر تحميل البيانات";$("kp").innerHTML='<h2>تعذّر تحميل البيانات</h2><div class="note">تأكدي من رابط النشر أو حاولي لاحقاً.</div>';return}
-  const keep=$("sel").value;D={schools,weeks,days};
-  $("tDay").style.display=days.length?"":"none";
-  if(!days.length&&mode==="day")mode="week";
-  const last=weeks.filter(w=>w.per.some(p=>p.n>0)).pop();
-  $("sub").textContent=last?"آخر أسبوع فيه بيانات: يبدأ "+fd(iso(last.date)):"بانتظار إدخال البيانات";
-  $("tDay").className=mode==="day"?"on":"";$("tWeek").className=mode==="week"?"on":"";
-  fill();if(keep&&[...$("sel").options].some(o=>o.value===keep)){$("sel").value=keep;render()}}
-load();setInterval(load,REFRESH_MIN*60000);
+$("ttl").textContent="لوحة متابعة الحضور والغياب – "+TITLE;
+let days=[],weeks=[],schools;
+try{
+if(!CSV_WEEKLY&&!CSV_DAILY){demo=true;const rows=demoRows();schools=schoolsFrom(rows);days=recordsFrom(rows,schools,true);weeks=weeksFromDays(days,schools.length);
+$("banner").innerHTML='<div class="banner">عرض تجريبي ببيانات افتراضية – الصقي رابط النشر في إعدادات الصفحة لعرض البيانات الحقيقية.</div>'}
+else{
+if(CSV_WEEKLY){const rows=await get(CSV_WEEKLY);schools=schoolsFrom(rows);weeks=recordsFrom(rows,schools,false)}
+if(CSV_DAILY){const rows=await get(CSV_DAILY);schools=schools||schoolsFrom(rows);days=recordsFrom(rows,schoolsFrom(rows),true);if(!CSV_WEEKLY)weeks=weeksFromDays(days,schools.length)}
+}
+}catch(e){$("sub").textContent="تعذّر تحميل البيانات";$("kp").innerHTML='<h2>تعذّر تحميل البيانات</h2><div class="note">تأكدي من رابط النشر أو حاولي لاحقاً.</div>';return}
+const keep=$("sel").value;D={schools,weeks,days};
+$("tDay").style.display=days.length?"":"none";
+if(!days.length&&mode==="day")mode="week";
+const last=weeks.filter(w=>w.per.some(p=>p.n>0)).pop();
+$("sub").textContent=last?"آخر أسبوع فيه بيانات: يبدأ "+fd(iso(last.date)):"بانتظار إدخال البيانات";
+$("tDay").className=mode==="day"?"on":"";$("tWeek").className=mode==="week"?"on":"";
+fill();if(keep&&[...$("sel").options].some(o=>o.value===keep)){$("sel").value=keep;render()}}
+load();setInterval(load,REFRESH_MIN60000);
 </script></body></html>
